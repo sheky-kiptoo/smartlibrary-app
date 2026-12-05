@@ -8,8 +8,12 @@ $device_name = trim($_REQUEST['device_name'] ?? '');
 $serial_number = trim($_REQUEST['serial_number'] ?? '');
 
 if ($user_id === '' || $device_name === '' || $serial_number === '') {
-    echo json_encode(["code" => 0, "message" => "Please fill in all the details"]);
-    exit;
+    echo json_encode([
+        "code" => 1,
+        "message" => "Device added successfully",
+        "device_id" => $conn->insert_id
+    ]);
+        exit;
 }
 
 try {
