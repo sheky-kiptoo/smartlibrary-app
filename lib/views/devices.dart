@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_app_2/configs/colors.dart';
 import 'package:flutter_app_2/controllers/devicescontroller.dart';
 import 'package:get/get.dart';
+import 'package:flutter_app_2/configs/app_button.dart';
 
 TextEditingController newDeviceNameController = TextEditingController();
 TextEditingController newDeviceSerialController = TextEditingController();
@@ -127,7 +128,8 @@ class DevicesScreen extends StatelessWidget {
                 ),
               ),
               SizedBox(height: 25),
-              MaterialButton(
+              AppButton(
+                text: "Save Device",
                 onPressed: () async {
                   if (newDeviceNameController.text.isEmpty ||
                       newDeviceSerialController.text.isEmpty) {
@@ -150,17 +152,6 @@ class DevicesScreen extends StatelessWidget {
                     );
                   }
                 },
-                color: primaryColor,
-                height: 50,
-                minWidth: double.infinity,
-                child: Text(
-                  "Save Device",
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                ),
               ),
               SizedBox(height: 15),
             ],

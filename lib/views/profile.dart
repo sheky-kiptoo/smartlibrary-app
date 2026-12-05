@@ -3,10 +3,16 @@ import 'package:flutter_app_2/configs/colors.dart';
 import 'package:flutter_app_2/views/dashboard.dart';
 import 'package:flutter_app_2/views/logout.dart';
 import 'package:get/get.dart';
+import 'package:flutter_app_2/controllers/auth_controller.dart';
+import 'package:flutter_app_2/configs/app_button.dart';
 
-String admissionNumber = "22-1234";
-String institution = "Daystar University";
-String email = "student@example.com";
+String get admissionNumber =>
+    (authController.user['admission_number'] ?? "").toString();
+String get institution =>
+    (authController.user['institution_name'] ?? "").toString();
+String get email => (authController.user['email'] ?? "").toString();
+String get phoneNumber =>
+    (authController.user['phone_number'] ?? "").toString();
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -67,22 +73,19 @@ class ProfileScreen extends StatelessWidget {
                   subtitle: Text(email),
                 ),
               ),
+              Card(
+                child: ListTile(
+                  leading: Icon(Icons.phone, color: primaryColor),
+                  title: Text("Phone Number"),
+                  subtitle: Text(phoneNumber),
+                ),
+              ),
               SizedBox(height: 25),
-              MaterialButton(
+              AppButton(
+                text: "Log Out",
                 onPressed: () {
                   Get.to(() => const LogoutScreen());
                 },
-                color: primaryColor,
-                height: 50,
-                minWidth: double.infinity,
-                child: Text(
-                  "Log Out",
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                ),
               ),
               SizedBox(height: 15),
             ],

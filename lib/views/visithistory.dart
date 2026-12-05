@@ -1,23 +1,67 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_app_2/configs/colors.dart';
+import 'package:flutter_app_2/controllers/visitscontroller.dart';
+import 'package:get/get.dart';
 
-List<Map<String, String>> visits = [
-  {"date": "Thu, 5 Nov", "time": "9:15 AM - 12:40 PM", "device": "HP Pavilion"},
-  {"date": "Wed, 4 Nov", "time": "2:00 PM - 5:10 PM", "device": "No device"},
-  {"date": "Mon, 2 Nov", "time": "10:30 AM - 1:05 PM", "device": "HP Pavilion"},
-  {
-    "date": "Fri, 30 Oct",
-    "time": "8:45 AM - 11:30 AM",
-    "device": "Lenovo ThinkPad",
-  },
-  {"date": "Thu, 29 Oct", "time": "1:15 PM - 4:00 PM", "device": "No device"},
-];
+VisitsController visitsController = Get.put(VisitsController());
+
+String formatVisitDate(DateTime d) {
+  const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  const months = [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec",
+  ];
+  return "${days[d.weekday - 1]}, ${d.day} ${months[d.month - 1]}";
+}
+
+String formatVisitTime(DateTime d) {
+  int hour = d.hour % 12 == 0 ? 12 : d.hour % 12;
+  String minute = d.minute.toString().padLeft(2, '0');
+  String period = d.hour >= 12 ? "PM" : "AM";
+  return "$hour:$minute $period";
+}
+
+Widget visitCard(dynamic visit) {
+  DateTime checkIn = DateTime.parse(
+    visit['check_in_time'].toString().replaceFirst(' ', 'T'),
+  );
+  String time = formatVisitTime(checkIn);
+  if (visit['check_out_time'] == null) {
+    time = "$time - still checked in";
+  } else {
+    DateTime checkOut = DateTime.parse(
+      visit['check_out_time'].toString().replaceFirst(' ', 'T'),
+    );
+    time = "$time - ${formatVisitTime(checkOut)}";
+  }
+  String device = visit['device_name'] ?? "No device";
+
+  return Card(
+    child: ListTile(
+      leading: Icon(Icons.history, color: primaryColor),
+      title: Text(formatVisitDate(checkIn)),
+      subtitle: Text("$time\nDevice: $device"),
+      isThreeLine: true,
+    ),
+  );
+}
 
 class VisitHistoryScreen extends StatelessWidget {
   const VisitHistoryScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    visitsController.getVisits();
     return Scaffold(
       appBar: AppBar(
         title: Text("Visit History"),
@@ -41,17 +85,18 @@ class VisitHistoryScreen extends StatelessWidget {
                 ),
               ),
               SizedBox(height: 5),
-              for (var visit in visits)
-                Card(
-                  child: ListTile(
-                    leading: Icon(Icons.history, color: primaryColor),
-                    title: Text("${visit["date"]}"),
-                    subtitle: Text(
-                      "${visit["time"]}\nDevice: ${visit["device"]}",
-                    ),
-                    isThreeLine: true,
-                  ),
+              Obx(
+                () => Column(
+                  children: [
+                    if (visitsController.isLoading.value)
+                      Center(child: CircularProgressIndicator()),
+                    if (!visitsController.isLoading.value &&
+                        visitsController.visits.isEmpty)
+                      Text("No visits yet"),
+                    for (var visit in visitsController.visits) visitCard(visit),
+                  ],
                 ),
+              ),
               SizedBox(height: 15),
             ],
           ),

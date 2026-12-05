@@ -1,21 +1,60 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_app_2/configs/app_button.dart';
 import 'package:flutter_app_2/configs/colors.dart';
-import 'package:get/get.dart';
 import 'package:flutter_app_2/controllers/auth_controller.dart';
+import 'package:flutter_app_2/views/visithistory.dart';
+import 'package:get/get.dart';
 
 String get studentName =>
     (authController.user['first_name'] ?? "Student").toString();
 RxBool isCheckedIn = false.obs;
 RxString checkInTime = "".obs;
 RxString selectedDevice = "".obs;
-String visitsThisMonth = "12";
-String hoursThisMonth = "34 hrs";
+
+String totalHours() {
+  int minutes = 0;
+  for (var visit in visitsController.visits) {
+    if (visit['check_out_time'] != null) {
+      DateTime start = DateTime.parse(
+        visit['check_in_time'].toString().replaceFirst(' ', 'T'),
+      );
+      DateTime end = DateTime.parse(
+        visit['check_out_time'].toString().replaceFirst(' ', 'T'),
+      );
+      minutes += end.difference(start).inMinutes;
+    }
+  }
+  return "${(minutes / 60).toStringAsFixed(1)} hrs";
+}
+
+Widget recentVisitCard(dynamic visit) {
+  DateTime checkIn = DateTime.parse(
+    visit['check_in_time'].toString().replaceFirst(' ', 'T'),
+  );
+  String time = formatVisitTime(checkIn);
+  if (visit['check_out_time'] == null) {
+    time = "$time - still checked in";
+  } else {
+    DateTime checkOut = DateTime.parse(
+      visit['check_out_time'].toString().replaceFirst(' ', 'T'),
+    );
+    time = "$time - ${formatVisitTime(checkOut)}";
+  }
+  return Card(
+    child: ListTile(
+      leading: Icon(Icons.local_library, color: primaryColor),
+      title: Text("Main Library"),
+      subtitle: Text("${formatVisitDate(checkIn)} • $time"),
+    ),
+  );
+}
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    visitsController.getVisits();
     return Scaffold(
       appBar: AppBar(
         title: Text("Dashboard"),
@@ -86,7 +125,9 @@ class DashboardScreen extends StatelessWidget {
                     if (isCheckedIn.value)
                       Padding(
                         padding: EdgeInsets.only(top: 15),
-                        child: MaterialButton(
+                        child: AppButton(
+                          text: "Check Out",
+                          color: secondaryColor,
                           onPressed: () {
                             isCheckedIn.value = false;
                             checkInTime.value = "";
@@ -97,71 +138,62 @@ class DashboardScreen extends StatelessWidget {
                               snackPosition: SnackPosition.BOTTOM,
                             );
                           },
-                          color: secondaryColor,
-                          height: 50,
-                          minWidth: double.infinity,
-                          child: Text(
-                            "Check Out",
-                            style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
-                            ),
-                          ),
                         ),
                       ),
                   ],
                 ),
               ),
               SizedBox(height: 15),
-              Row(
-                children: [
-                  Expanded(
-                    child: Container(
-                      padding: EdgeInsets.all(15),
-                      decoration: BoxDecoration(
-                        border: Border.all(color: primaryColor),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Column(
-                        children: [
-                          Text(
-                            visitsThisMonth,
-                            style: TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.bold,
-                              color: primaryColor,
+              Obx(
+                () => Row(
+                  children: [
+                    Expanded(
+                      child: Container(
+                        padding: EdgeInsets.all(15),
+                        decoration: BoxDecoration(
+                          border: Border.all(color: primaryColor),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Column(
+                          children: [
+                            Text(
+                              visitsController.visits.length.toString(),
+                              style: TextStyle(
+                                fontSize: 24,
+                                fontWeight: FontWeight.bold,
+                                color: primaryColor,
+                              ),
                             ),
-                          ),
-                          Text("Visits this month"),
-                        ],
+                            Text("Total visits"),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                  SizedBox(width: 10),
-                  Expanded(
-                    child: Container(
-                      padding: EdgeInsets.all(15),
-                      decoration: BoxDecoration(
-                        border: Border.all(color: primaryColor),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Column(
-                        children: [
-                          Text(
-                            hoursThisMonth,
-                            style: TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.bold,
-                              color: primaryColor,
+                    SizedBox(width: 10),
+                    Expanded(
+                      child: Container(
+                        padding: EdgeInsets.all(15),
+                        decoration: BoxDecoration(
+                          border: Border.all(color: primaryColor),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Column(
+                          children: [
+                            Text(
+                              totalHours(),
+                              style: TextStyle(
+                                fontSize: 24,
+                                fontWeight: FontWeight.bold,
+                                color: primaryColor,
+                              ),
                             ),
-                          ),
-                          Text("Hours this month"),
-                        ],
+                            Text("Total hours"),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
               SizedBox(height: 15),
               Text(
@@ -173,25 +205,15 @@ class DashboardScreen extends StatelessWidget {
                 ),
               ),
               SizedBox(height: 5),
-              Card(
-                child: ListTile(
-                  leading: Icon(Icons.local_library, color: primaryColor),
-                  title: Text("Main Library"),
-                  subtitle: Text("Thu, 5 Nov • 9:15 AM - 12:40 PM"),
-                ),
-              ),
-              Card(
-                child: ListTile(
-                  leading: Icon(Icons.local_library, color: primaryColor),
-                  title: Text("Main Library"),
-                  subtitle: Text("Wed, 4 Nov • 2:00 PM - 5:10 PM"),
-                ),
-              ),
-              Card(
-                child: ListTile(
-                  leading: Icon(Icons.local_library, color: primaryColor),
-                  title: Text("Main Library"),
-                  subtitle: Text("Mon, 2 Nov • 10:30 AM - 1:05 PM"),
+              Obx(
+                () => Column(
+                  children: [
+                    if (!visitsController.isLoading.value &&
+                        visitsController.visits.isEmpty)
+                      Text("No visits yet"),
+                    for (var visit in visitsController.visits.take(3))
+                      recentVisitCard(visit),
+                  ],
                 ),
               ),
             ],
