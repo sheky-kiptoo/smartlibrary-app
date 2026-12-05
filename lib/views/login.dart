@@ -23,22 +23,19 @@ class LoginScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            "Welcome back",
-            style: TextStyle(fontSize: 36, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 8),
+          Text("Welcome back", style: headingStyle(size: 36)),
+          const SizedBox(height: 6),
           const Text(
             "Log in to check in at the library.",
             style: TextStyle(fontSize: 16, color: Colors.black54),
           ),
-          const SizedBox(height: 40),
+          const SizedBox(height: 28),
           authLabel("Admission number"),
           TextField(
             controller: usernameController,
             decoration: authDecoration("e.g. 22-1234", Icons.person_outline),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 16),
           authLabel("Password"),
           Obx(
             () => TextField(
@@ -59,7 +56,7 @@ class LoginScreen extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: 24),
           ElevatedButton(
             style: authButtonStyle(),
             onPressed: () async {
@@ -83,7 +80,7 @@ class LoginScreen extends StatelessWidget {
             },
             child: const Text("Log in"),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
           Row(
             children: [
               const Text(

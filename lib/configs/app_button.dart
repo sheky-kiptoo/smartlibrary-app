@@ -22,6 +22,11 @@ class AppButton extends StatelessWidget {
           onPressed: onPressed,
           color: color ?? primaryColor,
           height: 50,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          elevation: 0,
+          highlightElevation: 0,
           child: Text(
             text,
             style: TextStyle(
