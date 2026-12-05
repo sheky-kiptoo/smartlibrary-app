@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_app_2/configs/app_button.dart';
 import 'package:flutter_app_2/configs/colors.dart';
 import 'package:flutter_app_2/controllers/homecontroller.dart';
+import 'package:flutter_app_2/views/devices.dart';
 import 'package:flutter_app_2/views/login.dart';
+import 'package:flutter_app_2/views/visithistory.dart';
 import 'package:get/get.dart';
+import 'package:flutter_app_2/views/dashboard.dart';
+import 'package:flutter_app_2/views/checkin.dart';
 
 class LogoutScreen extends StatelessWidget {
   const LogoutScreen({super.key});
@@ -33,39 +38,32 @@ class LogoutScreen extends StatelessWidget {
               ),
             ),
             SizedBox(height: 25),
-            MaterialButton(
+            AppButton(
+              text: "Log Out",
               onPressed: () {
+                visitsController.visits.clear();
+                visitsController.isLoading.value = true;
+                devicesController.devices.clear();
+                devicesController.isLoading.value = true;
+                usernameController.clear();
+                passwordController.clear();
+                hideLoginPassword.value = true;
+                isCheckedIn.value = false;
+                currentVisitId.value = 0;
+                checkInTime.value = "";
+                selectedDevice.value = "";
+                checkInStep.value = 0;
                 Get.find<HomeController>().setSelected(0);
                 Get.offAll(() => const LoginScreen());
               },
-              color: primaryColor,
-              height: 50,
-              minWidth: double.infinity,
-              child: Text(
-                "Log Out",
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                ),
-              ),
             ),
             SizedBox(height: 10),
-            MaterialButton(
+            AppButton(
+              text: "Cancel",
+              color: secondaryColor,
               onPressed: () {
                 Get.back();
               },
-              color: secondaryColor,
-              height: 50,
-              minWidth: double.infinity,
-              child: Text(
-                "Cancel",
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                ),
-              ),
             ),
           ],
         ),

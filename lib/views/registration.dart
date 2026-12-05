@@ -164,12 +164,27 @@ class RegisterScreen extends StatelessWidget {
                   password: registerPasswordController.text.trim(),
                 );
                 if (ok) {
+                  String welcomeName = firstNameController.text;
+                  bool loggedIn = await authController.login(
+                    registerAdmissionController.text.trim(),
+                    registerPasswordController.text.trim(),
+                  );
+                  firstNameController.clear();
+                  lastNameController.clear();
+                  emailController.clear();
+                  registerAdmissionController.clear();
+                  registerPhoneController.clear();
+                  registerPasswordController.clear();
                   Get.snackbar(
                     "Registration",
-                    "Welcome ${firstNameController.text}, you can now log in",
+                    "Welcome $welcomeName, your account has been created",
                     snackPosition: SnackPosition.BOTTOM,
                   );
-                  Get.back();
+                  if (loggedIn) {
+                    Get.offAllNamed("/home");
+                  } else {
+                    Get.back();
+                  }
                 }
               }
             },

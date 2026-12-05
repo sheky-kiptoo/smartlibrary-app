@@ -27,4 +27,34 @@ class VisitsController extends GetxController {
     }
     isLoading.value = false;
   }
+
+  Future<Map> checkIn(dynamic deviceId) async {
+    try {
+      final response = await http.post(
+        Uri.parse("http://localhost/smart_library/check_in.php"),
+        body: {
+          "user_id": authController.user['id'].toString(),
+          "device_id": deviceId == null ? "" : deviceId.toString(),
+        },
+      );
+      return json.decode(response.body) as Map;
+    } catch (e) {
+      return {"code": 0, "message": "Could not reach the server"};
+    }
+  }
+
+  Future<Map> checkOut(dynamic visitId) async {
+    try {
+      final response = await http.post(
+        Uri.parse("http://localhost/smart_library/check_out.php"),
+        body: {
+          "visit_id": visitId.toString(),
+          "user_id": authController.user['id'].toString(),
+        },
+      );
+      return json.decode(response.body) as Map;
+    } catch (e) {
+      return {"code": 0, "message": "Could not reach the server"};
+    }
+  }
 }

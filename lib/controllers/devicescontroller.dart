@@ -8,6 +8,7 @@ class DevicesController extends GetxController {
   var devices = [].obs;
   var isLoading = true.obs;
   var errorMessage = "".obs;
+  var lastDeviceId = 0.obs;
 
   Future<void> getDevices() async {
     final response = await http.post(
@@ -36,6 +37,7 @@ class DevicesController extends GetxController {
     );
     var data = json.decode(response.body);
     if (data['code'] == 1) {
+      lastDeviceId.value = int.parse(data['device_id'].toString());
       await getDevices();
     }
     return data['message'];
