@@ -27,20 +27,29 @@ class DevicesController extends GetxController {
   }
 
   Future<String> addDevice(String name, String serial) async {
-    final response = await http.post(
-      Uri.parse("http://localhost/smart_library/add_device.php"),
-      body: {
-        "user_id": authController.user['id'].toString(),
-        "device_name": name,
-        "serial_number": serial,
-      },
-    );
-    var data = json.decode(response.body);
-    if (data['code'] == 1) {
-      lastDeviceId.value = int.parse(data['device_id'].toString());
-      await getDevices();
+    lastDeviceId.value = 0;
+    try {
+      final response = await http
+          .post(
+            Uri.parse("http://localhost/smart_library/add_device.php"),
+            body: {
+              "user_id": authController.user['id'].toString(),
+              "device_name": name,
+              "serial_number": serial,
+            },
+          )
+          .timeout(const Duration(seconds: 10));
+      var data = json.decode(response.body);
+      if (data['code'] == 1) {
+        lastDeviceId.value = int.tryParse(data['device_id'].toString()) ?? 0;
+        try {
+          await getDevices();
+        } catch (e) {}
+      }
+      return data['message'];
+    } catch (e) {
+      return "Could not save the device, please try again";
     }
-    return data['message'];
   }
 
   Future<String> deleteDevice(dynamic id) async {

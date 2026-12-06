@@ -245,32 +245,27 @@ class CheckInScreen extends StatelessWidget {
                           "Please fill in the device name and serial number",
                           snackPosition: SnackPosition.BOTTOM,
                         );
-                      } else {
-                        String name = deviceNameController.text.trim();
-                        String serial = serialNumberController.text.trim();
-                        String message = await devicesController.addDevice(
+                      }
+                      String name = deviceNameController.text.trim();
+                      String serial = serialNumberController.text.trim();
+                      String message = await devicesController.addDevice(
+                        name,
+                        serial,
+                      );
+                      if (devicesController.lastDeviceId.value != 0) {
+                        deviceNameController.clear();
+                        serialNumberController.clear();
+                        await finishCheckIn(
+                          devicesController.lastDeviceId.value,
                           name,
-                          serial,
+                          newDevice: true,
                         );
-                        var saved = devicesController.devices.firstWhere(
-                          (device) => device['serial_number'] == serial,
-                          orElse: () => null,
+                      } else {
+                        Get.snackbar(
+                          "Add Device",
+                          message,
+                          snackPosition: SnackPosition.BOTTOM,
                         );
-                        if (saved != null) {
-                          deviceNameController.clear();
-                          serialNumberController.clear();
-                          finishCheckIn(
-                            saved['id'],
-                            saved['device_name'].toString(),
-                            newDevice: true,
-                          );
-                        } else {
-                          Get.snackbar(
-                            "Add Device",
-                            message,
-                            snackPosition: SnackPosition.BOTTOM,
-                          );
-                        }
                       }
                     },
                   ),
